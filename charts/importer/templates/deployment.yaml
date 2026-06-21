@@ -49,6 +49,24 @@ spec:
             {{- end }}
             - name: TRUSTED_PROXIES
               value: {{ .Values.trustedProxies | quote }}
+            {{- if .Values.cronjob.enabled }}
+            - name: IMPORT_DIR_ALLOWLIST
+              value: /import
+            - name: CAN_POST_AUTOIMPORT
+              value: "true"
+            - name: CAN_POST_FILES
+              value: "true"
+            - name: AUTO_IMPORT_SECRET
+              value: {{ .Values.cronjob.auth.autoImportKey }}
+            {{- end }}
+            {{- if .Values.cronjob.auth.simplefin_token }}
+            - name: SIMPLEFIN_TOKEN
+              value: {{ .Values.cronjob.auth.simplefin_token }}
+            {{- end }}
+            {{- if .Values.cronjob.auth.lunch_flow_api_key }}
+            - name: LUNCH_FLOW_API_KEY
+              value: {{ .Values.cronjob.auth.lunch_flow_api_key }}
+            {{- end }}
           {{- if or .Values.config.envValueFrom }}
           {{- range $key, $value := .Values.config.envValueFrom }}
             - name: {{ $key }}
@@ -66,7 +84,7 @@ spec:
                 name: {{ .Values.config.existingSecret }}
             {{- end }}
           {{- end }}
-          {{- if or .Values.config.files .Values.additionalVolumes }}
+          {{- if or .Values.config.files .Values.additionalVolumeMounts .Values.cronjob.enabled }}
           volumeMounts:
           {{- with .Values.additionalVolumeMounts }}
             {{- toYaml . | nindent 12 }}
@@ -77,6 +95,10 @@ spec:
               mountPath: {{ .mountPath }}/{{ .name }}
               subPath: {{ .name }}
             {{- end }}
+          {{- end }}
+          {{- if .Values.cronjob.enabled }}
+            - name: import
+              mountPath: "/import"
           {{- end }}
           {{- end }}
           ports:
@@ -107,12 +129,17 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- if or .Values.config.files .Values.additionalVolumes }}
+      {{- if or .Values.config.files .Values.additionalVolumes .Values.cronjob.enabled }}
       volumes:
         - name: files
           secret:
             secretName: {{ include "importer.fullname" . }}-files
         {{- with .Values.additionalVolumes }}
         {{- toYaml . | nindent 8 }}
+        {{- end }}
+        {{- if .Values.cronjob.enabled }}
+        - name: import
+          persistentVolumeClaim:
+            claimName: {{ default (include "importer.fullname" .) .Values.cronjob.persistence.existingClaim }}
         {{- end }}
       {{- end }}

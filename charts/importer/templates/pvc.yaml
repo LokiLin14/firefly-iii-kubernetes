@@ -1,0 +1,24 @@
+{{- if and .Values.cronjob.enabled (eq .Values.cronjob.persistence.existingClaim "") }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "importer.fullname" . }}
+  labels:
+    {{- include "importer.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - {{ .Values.cronjob.persistence.accessModes }}
+  {{- if .Values.cronjob.persistence.storageClassName }}
+  storageClassName: {{ .Values.cronjob.persistence.storageClassName }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.cronjob.persistence.storage }}
+  {{- if .Values.cronjob.persistence.selector }}
+  selector:
+    {{- toYaml .Values.cronjob.persistence.selector | nindent 4 }}
+  {{- end }}
+  {{- if .Values.cronjob.persistence.volumeName }}
+  volumeName: {{ .Values.cronjob.persistence.volumeName | quote }}
+  {{- end }}
+{{- end }}

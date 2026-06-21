@@ -37,6 +37,81 @@ config:
       content: |
         This is a test file with some content
 
+cronjob:
+  enabled: false
+
+  # -- The schedule for the import cronjob
+  schedule: "40 2 * * *"
+
+  # -- Restart policy for the cronjob pods
+  restartPolicy: Never
+
+  image:
+    # -- The image repository for the cronjob (needs curl)
+    repository: curlimages/curl
+    # -- The image pull policy
+    pullPolicy: IfNotPresent
+    # -- Overrides the image tag whose default is the chart appVersion
+    tag: latest
+
+  auth:
+    # -- The auto-import secret key. Set this to enable the cronjob.
+    autoImportKey: ""
+    # -- SimpleFIN access token
+    simplefin_token: ""
+    # -- Lunch money access token
+    lunch_flow_api_key: ""
+
+  # -- Annotations for the CronJob
+  annotations: {}
+
+  # -- Annotations for the cronjob pods
+  podAnnotations: {}
+
+  # -- Security context for the cronjob pods
+  podSecurityContext: {}
+
+  # -- Security context for the cronjob container
+  securityContext: {}
+
+  # -- Resource limits and requests for the cronjob
+  resources: {}
+  #   limits:
+  #     cpu: 100m
+  #     memory: 128Mi
+  #   requests:
+  #     cpu: 100m
+  #     memory: 128Mi
+
+  # -- Node selector for the cronjob pods
+  nodeSelector: {}
+
+  # -- Tolerations for the cronjob pods
+  tolerations: []
+
+  # -- Affinity for the cronjob pods
+  affinity: {}
+
+  # -- Number of successful finished jobs to retain
+  successfulJobsHistoryLimit: 3
+
+  # -- Number of failed finished jobs to retain
+  failedJobsHistoryLimit: 1
+
+  # -- Image pull secrets for the cronjob pods
+  imagePullSecrets: []
+
+  persistence:
+    storageClassName: ""
+    accessModes: ReadWriteOnce
+    # volumeName: your-pv-name
+    # selector:
+    #   matchLabels:
+    #     app: my-app
+    storage: 1Gi
+    # -- If you want to use an existing claim, set it here
+    existingClaim: ""
+
 # -- Configure additional mounts for the pod. Value is a list of VolumeMount specs, see https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.24/#volumemount-v1-core
 additionalVolumeMounts: []
 
